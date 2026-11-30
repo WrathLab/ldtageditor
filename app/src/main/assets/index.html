@@ -1,59 +1,103 @@
 <!DOCTYPE html>
 <html lang="en" ng-app="ldtageditor">
-	<head>
-		<meta charset="UTF-8">
-		<title>LDTagEditor</title>
-    <link rel="stylesheet" href="bootstrap.min.css">
-		<script src="app.js"></script>
-	</head>
-	<body ng-controller="MainController as main" style="background: url('background.jpg') no-repeat fixed; background-size: 100% auto; background-color: #000;">
-		<div class="tokenEditor" ng-hide="main.dialog">
-     <div style="padding: 20px; font-size: 18px; font-weight: 800; text-align: center; width: 100%;"><img src="Legodimensions_logo.png" height="80" /> </div>
-      <div style="padding: 20px;">
-      <div ng-if="main.token.uid" style="background-color: #fcfcfc; padding: 20px; border-radius: 10px; margin-bottom: 10px;">
-        <div class="form-group">
-          <label>UID:</label>
-          <input type="text" class="form-control" ng-model="main.token.uid" readonly>
-        </div>
-        <div class="form-group">
-          <label>Type:</label><br>
-          <label class="radio-inline">
-            <input type="radio" name="type" ng-model="main.token.character" ng-value="true">
-            Character
-          </label>
-          <label class="radio-inline">
-            <input type="radio" name="type" ng-model="main.token.character" ng-value="false">
-            Vehicle/Gadget
-          </label>
-        </div>			
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07090f">
+  <title>LDTagEditor</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js"></script>
+</head>
+<body ng-controller="MainController as main" ng-cloak>
+  <div class="backdrop"></div>
+
+  <main class="app" ng-hide="main.dialog">
+    <header class="header">
+      <img src="Legodimensions_logo.png" alt="LEGO Dimensions">
+      <div class="sub">Tag Editor</div>
+    </header>
+
+    <!-- Nothing read yet -->
+    <section class="card empty" ng-if="!main.token.uid">
+      <img class="icon" src="nfc_tag.png" alt="">
+      <h2>Read a tag to start</h2>
+      <p>Tap <b>Read</b>, then touch a blank NTAG213 to the back of your phone.</p>
+    </section>
+
+    <!-- Token loaded -->
+    <section class="card" ng-if="main.token.uid">
+      <div class="hero">
+        <div class="badge" ng-class="{veh: !main.token.character}">{{ main.token.character ? '&#x1F9B8;' : '&#x1F680;' }}</div>
         <div>
-          <label>ID:</label>
-          <select ng-model="main.token.id" class="form-control" ng-options="char.id as char.name for char in main.charmap" ng-show="main.token.character"></select>
-          <select ng-model="main.token.id" class="form-control" ng-options="token.id as token.name for token in main.tokenmap" ng-hide="main.token.character"></select>
-        </div>
-        <div ng-hide="main.token.character">
-          <label class="checkbox-inline" style="margin-top: 10px;">* = rebuild</label>
-          <label class="checkbox-inline" style="margin-top: 10px;"><input type="checkbox" ng-model="main.token.maxUpgrades">Full Upgrades</label>
+          <div class="name" ng-if="main.token.id != null">{{ (main.charmap.concat(main.tokenmap) | filter:{id: main.token.id}:true)[0].name || 'Unknown token' }}</div>
+          <div class="world" ng-if="main.token.id != null">{{ (main.charmap.concat(main.tokenmap) | filter:{id: main.token.id}:true)[0].world || (main.token.character ? 'Character' : 'Vehicle / Gadget') }} &middot; ID {{ main.token.id }}</div>
+          <div class="name none" ng-if="main.token.id == null">No token selected</div>
         </div>
       </div>
-      <div>
-        <button class="btn btn-lg btn-primary" ng-click="main.readToken(main.token)" style="float: left;" ng-style="main.token.uid && {'width':'49%'} || {'width': '100%'}">Read</button>
-         <button class="btn btn-lg btn-success" ng-click="main.writeToken(main.token)" style="float: left; width: 49%; margin-left: 2%;" ng-if="main.token.uid">Write</button>
-         <button class="btn btn-lg btn-danger" ng-click="main.clearToken()" style="float: left; width: 100%; margin-top: 8px;" ng-if="main.token.uid">Clear Tag</button>
+
+      <div class="uid"><span>UID</span><code>{{ main.token.uid }}</code></div>
+
+      <div class="field">
+        <span class="label">Type</span>
+        <div class="seg">
+          <label><input type="radio" name="type" ng-model="main.token.character" ng-value="true"><span>Character</span></label>
+          <label><input type="radio" name="type" ng-model="main.token.character" ng-value="false"><span>Vehicle / Gadget</span></label>
+        </div>
       </div>
+
+      <div class="field">
+        <span class="label">{{ main.token.character ? 'Character' : 'Vehicle / Gadget' }}</span>
+        <input class="input search" type="search" ng-model="main.q" placeholder="Search by name&hellip;">
+        <select class="select" ng-model="main.token.id" ng-show="main.token.character"
+                ng-options="char.id as char.name group by char.world for char in main.charmap | filter:{name: main.q}"></select>
+        <select class="select" ng-model="main.token.id" ng-hide="main.token.character"
+                ng-options="token.id as token.name for token in main.tokenmap | filter:{name: main.q}"></select>
       </div>
-		</div>
-		<div class="overlay" ng-show="main.dialog" style="text-align: center; color: #fff;">
-      <div style="padding: 20px; font-size: 18px; font-weight: 800; text-align: center; width: 100%;"><img src="nfc_tag.png" height="200" /> </div>
-			<div style="padding: 20px; font-size: 18px; font-weight: 800;">Please place phone on token</div>
-			<button class="btn btn-danger" ng-click="main.cancel()">Cancel</button>
-		</div>
-		<div class="ntag" ng-init="main.tagType='ntag213'" ng-show="main.dialog == 'write'" style="padding: 20px; color: #FFF;">
-			<label class="radio-inline"><input type="radio" ng-model="main.tagType" value="ntag213">NTAG213</label>
-			<br>
-			<label class="radio-inline"><input type="radio" ng-model="main.tagType" value="ntag215">NTAG215</label> <span style="color: red; font-weight: bold">EXPIREMENTAL</span>
-			<br>
-			<label class="radio-inline"><input type="radio" ng-model="main.tagType" value="ntag216">NTAG216</label> <span style="color: red; font-weight: bold">EXPIREMENTAL</span>
-		</div>
-	</body>
+
+      <div class="field" ng-hide="main.token.character">
+        <label class="toggle">
+          <span class="txt">Full upgrades<span class="hint">Names marked * are rebuilds</span></span>
+          <input type="checkbox" ng-model="main.token.maxUpgrades">
+          <span class="track"></span>
+        </label>
+      </div>
+    </section>
+
+    <div class="actions" ng-class="{single: !main.token.uid}">
+      <button class="btn btn-read" ng-click="main.readToken(main.token)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 8.5a8 8 0 0 1 0 7M10 6a12 12 0 0 1 0 12M14 3.5a16 16 0 0 1 0 17"/></svg>
+        Read
+      </button>
+      <button class="btn btn-write" ng-click="main.writeToken(main.token)" ng-if="main.token.uid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Write
+      </button>
+    </div>
+    <button class="btn btn-ghost danger" ng-click="main.clearToken()" ng-if="main.token.uid">Clear tag</button>
+  </main>
+
+  <!-- Waiting for tag -->
+  <div class="overlay" ng-show="main.dialog" ng-class="'mode-' + main.dialog">
+    <div class="pulse"><i></i><i></i><i></i><img src="nfc_tag.png" alt=""></div>
+    <h2 ng-if="main.dialog == 'read'">Ready to read</h2>
+    <h2 ng-if="main.dialog == 'write'">Ready to write</h2>
+    <h2 ng-if="main.dialog == 'clear'">Ready to clear</h2>
+    <p ng-if="main.dialog == 'read'">Touch the tag to the back of your phone. Lift and re-tap if nothing happens.</p>
+    <p ng-if="main.dialog == 'write'">Touch the tag and hold it still until this screen closes (about 2 seconds).</p>
+    <p ng-if="main.dialog == 'clear'">Touch the tag to wipe its character and vehicle data.</p>
+
+    <div class="tagtype" ng-show="main.dialog == 'write'">
+      <div class="field">
+        <span class="label">Tag type</span>
+        <div class="seg warm">
+          <label><input type="radio" ng-model="main.tagType" value="ntag213"><span>NTAG213</span></label>
+          <label><input type="radio" ng-model="main.tagType" value="ntag215"><span>NTAG215<small>EXPERIMENTAL</small></span></label>
+          <label><input type="radio" ng-model="main.tagType" value="ntag216"><span>NTAG216<small>EXPERIMENTAL</small></span></label>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-cancel" ng-click="main.cancel()">Cancel</button>
+  </div>
+</body>
 </html>

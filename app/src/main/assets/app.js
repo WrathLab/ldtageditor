@@ -66199,8 +66199,8 @@ var MainController = function () {
 				var _d = '';
 				for (var _q = 0x00; _q <= 0x24; _q += 4) { var _b = this.api.readTag(_q); _d += ('0' + _q.toString(16)).slice(-2) + ': ' + (_b ? _b.toString('hex') : 'READ-FAIL') + '\n'; }
 				console.log('TAG DUMP\n' + _d);
-				var _o = document.getElementById('rawdump') || (function(){var e=document.createElement('pre');e.id='rawdump';e.setAttribute('style','position:fixed;bottom:0;left:0;right:0;max-height:28%;overflow:auto;margin:0;padding:4px 6px;background:rgba(0,0,0,0.82);color:#0f0;font:10px monospace;z-index:99999;white-space:pre-wrap');e.onclick=function(){e.style.display='none';};document.body.appendChild(e);return e;})();
-				_o.style.display='block';
+				var _o = document.getElementById('rawdump') || (function(){var e=document.createElement('pre');e.id='rawdump';e.className='dump';e.onclick=function(){e.style.display='none';};document.body.appendChild(e);return e;})();
+				_o.style.display='block'; _o.className='dump';
 				_o.textContent = _d;
 				var uid = this.api.readTag(0x00).toString('hex').replace(/^(.{6})..(.{8}).*$/, '$1$2');
 				var buf = this.api.readTag(0x23);
@@ -66229,7 +66229,7 @@ var MainController = function () {
 				var uid = this.api.readTag(0x00).toString('hex').replace(/^(.{6})..(.{8}).*$/, '$1$2');
 				var t = this.token;
 				var _valid = this.charmap.concat(this.tokenmap).some(function(x){return x.id == t.id;});
-				if (!_valid) { var _w = document.getElementById('rawdump') || document.body.appendChild(Object.assign(document.createElement('pre'), { id: 'rawdump' })); _w.style.cssText = 'position:fixed;bottom:0;left:0;right:0;padding:6px;background:#a00;color:#fff;font:12px monospace;z-index:99999'; _w.textContent = 'PICK A VALID ID FROM DROPDOWN \u2014 current id ' + t.id + ' not in DB'; this.dialog = null; return; }
+				if (!_valid) { var _w = document.getElementById('rawdump') || document.body.appendChild(Object.assign(document.createElement('pre'), { id: 'rawdump' })); _w.onclick = function(){ _w.style.display='none'; }; _w.style.display='block'; _w.className = 'dump error'; _w.textContent = 'PICK A VALID ID FROM DROPDOWN \u2014 current id ' + t.id + ' not in DB'; this.dialog = null; return; }
 				for (var _p = 0x04; _p <= 0x27; _p++) this.api.writeTag(_p, '00000000');
 				if (t.character) {
 					var enc = cc.encrypt(uid, t.id);
@@ -66254,7 +66254,7 @@ var MainController = function () {
 			}
 			if (this.dialog == 'clear') {
 				for (var _c = 0x04; _c <= 0x27; _c++) this.api.writeTag(_c, '00000000');
-				var _oc = document.getElementById('rawdump'); if (_oc) _oc.textContent = 'TAG CLEARED';
+				var _oc = document.getElementById('rawdump'); if (_oc) { _oc.style.display='block'; _oc.className='dump ok'; _oc.textContent = 'TAG CLEARED'; }
 			}
 			this.dialog = null;
 		}
