@@ -4,6 +4,12 @@ Lego Dimensions Tag Editor - read and write Lego Dimensions characters/vehicles 
 
 Fork of [naleo/ldtageditor-v2](https://github.com/naleo/ldtageditor-v2), updated to build and run on modern Android devices (Android 12-16).
 
+## Screenshots
+
+| Start | Edit | Write |
+| --- | --- | --- |
+| <img src="docs/images/start.png" width="240" alt="Start screen asking you to read a tag"> | <img src="docs/images/edit.png" width="240" alt="Edit screen with Gandalf selected"> | <img src="docs/images/write.png" width="240" alt="Write screen with the tag type picker"> |
+
 ## What this fork changes
 
 - **Runs on newer Android.** `targetSdk` raised 23 → 30; drops the old-target install warnings on Android 12+.
